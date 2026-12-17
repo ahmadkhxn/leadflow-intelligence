@@ -1,0 +1,29 @@
+{
+  "import_job_id": "6801a48c-2062-4758-8e1e-84554f70b696",
+  "workflow_id": "8d9de336-4757-49ae-a066-ce4fd209cf68",
+  "funnel": {
+    "leads": 100,
+    "enriched": 100,
+    "scored": 100,
+    "drafted": 100,
+    "approved": 100,
+    "sent": 100
+  },
+  "average_score": 79.8,
+  "priority_distribution": {
+    "high": 66,
+    "medium": 30,
+    "low": 4
+  },
+  "enrichment_attempts": 2,
+  "enrichment_retry_history": [
+    {
+      "at": "2026-12-17T11:36:25.011019+00:00",
+      "error": "Simulated enrichment timeout (failure 1 of 1 allowed for this run)",
+      "attempt": 1,
+      "retryable": true
+    }
+  ],
+  "workflow_status": "completed",
+  "workflow_duration_ms": 1859
+}

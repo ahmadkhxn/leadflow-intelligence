@@ -1,0 +1,104 @@
+company_name,company_website,industry,company_size,country,contact_name,contact_email,job_title,linkedin_url,source
+North Labs,https://www.north-labs.example,SaaS,1-10,United States,Ava Chen,ava.chen@north-labs.example,Founder & CEO,,conference
+Blue Robotics,https://www.blue-robotics.example,Cybersecurity,201-500,Canada,Noah Rossi,noah.rossi@blue-robotics.example,Revenue Operations Manager,https://linkedin.com/in/noah.rossi-1,webinar
+Vertex Works,https://www.vertex-works.example,E-commerce,1-10,Singapore,Priya Fischer,priya.fischer@vertex-works.example,Operations Director,https://linkedin.com/in/priya.fischer-2,linkedin
+Bright Systems,https://www.bright-systems.example,Manufacturing,201-500,United Kingdom,Mateo Patel,mateo.patel@bright-systems.example,Head of Marketing,,referral
+Cobalt Digital,https://www.cobalt-digital.example,Logistics,1-10,India,Iris Dubois,iris.dubois@cobalt-digital.example,Senior Software Engineer,https://linkedin.com/in/iris.dubois-4,content_download
+Orbit Dynamics,https://www.orbit-dynamics.example,Fintech,201-500,Netherlands,Ava Moreau,ava.moreau@orbit-dynamics.example,Chief Revenue Officer,https://linkedin.com/in/ava.moreau-5,conference
+Summit Cloud,https://www.summit-cloud.example,Artificial Intelligence,1-10,Germany,Noah Novak,noah.novak@summit-cloud.example,VP of Sales,,webinar
+Nova Logistics,https://www.nova-logistics.example,Healthcare,201-500,Australia,Priya Tanaka,priya.tanaka@nova-logistics.example,Sales Development Representative,https://linkedin.com/in/priya.tanaka-7,linkedin
+Pulse Analytics,https://www.pulse-analytics.example,SaaS,1-10,United Kingdom,Mateo Bianchi,mateo.bianchi@pulse-analytics.example,Growth Lead,https://linkedin.com/in/mateo.bianchi-8,referral
+Quartz Health,https://www.quartz-health.example,Cybersecurity,201-500,India,Iris Silva,iris.silva@quartz-health.example,Marketing Manager,,content_download
+Atlas Labs,https://www.atlas-labs.example,Healthcare,1-10,Netherlands,Ava Lopez,ava.lopez@atlas-labs.example,Head of Marketing,https://linkedin.com/in/ava.lopez-10,conference
+Ember Robotics,https://www.ember-robotics.example,SaaS,201-500,Germany,Noah Ivanov,noah.ivanov@ember-robotics.example,Senior Software Engineer,https://linkedin.com/in/noah.ivanov-11,webinar
+Harbor Works,https://www.harbor-works.example,Cybersecurity,1-10,Australia,Priya Kim,priya.kim@harbor-works.example,Chief Revenue Officer,,linkedin
+Lumen Systems,https://www.lumen-systems.example,E-commerce,201-500,United States,Mateo Haddad,mateo.haddad@lumen-systems.example,VP of Sales,https://linkedin.com/in/mateo.haddad-13,referral
+Kestrel Digital,https://www.kestrel-digital.example,Manufacturing,1-10,Canada,Iris Costa,iris.costa@kestrel-digital.example,Sales Development Representative,https://linkedin.com/in/iris.costa-14,content_download
+Iron Dynamics,https://www.iron-dynamics.example,Logistics,201-500,Singapore,Ava Okafor,ava.okafor@iron-dynamics.example,Growth Lead,,conference
+Sable Cloud,https://www.sable-cloud.example,Fintech,1-10,Germany,Noah Berg,noah.berg@sable-cloud.example,Marketing Manager,https://linkedin.com/in/noah.berg-16,webinar
+Juniper Logistics,https://www.juniper-logistics.example,Artificial Intelligence,201-500,Australia,Priya Nair,priya.nair@juniper-logistics.example,Founder & CEO,https://linkedin.com/in/priya.nair-17,linkedin
+Delta Analytics,https://www.delta-analytics.example,Healthcare,1-10,United States,Mateo Muller,mateo.muller@delta-analytics.example,Revenue Operations Manager,,referral
+Echo Health,https://www.echo-health.example,SaaS,201-500,Canada,Iris Kowalski,iris.kowalski@echo-health.example,Operations Director,https://linkedin.com/in/iris.kowalski-19,content_download
+North Systems,https://www.north-systems.example,Artificial Intelligence,1-10,Singapore,Ava Chen,ava.chen@north-systems.example,VP of Sales,https://linkedin.com/in/ava.chen-20,conference
+Blue Digital,https://www.blue-digital.example,Healthcare,201-500,United Kingdom,Noah Rossi,noah.rossi@blue-digital.example,Sales Development Representative,,webinar
+Vertex Dynamics,https://www.vertex-dynamics.example,SaaS,1-10,India,Priya Fischer,priya.fischer@vertex-dynamics.example,Growth Lead,https://linkedin.com/in/priya.fischer-22,linkedin
+Bright Cloud,https://www.bright-cloud.example,Cybersecurity,201-500,Netherlands,Mateo Patel,mateo.patel@bright-cloud.example,Marketing Manager,https://linkedin.com/in/mateo.patel-23,referral
+Cobalt Logistics,https://www.cobalt-logistics.example,E-commerce,1-10,Canada,Iris Dubois,iris.dubois@cobalt-logistics.example,Founder & CEO,,content_download
+Orbit Analytics,https://www.orbit-analytics.example,Manufacturing,201-500,Singapore,Ava Moreau,ava.moreau@orbit-analytics.example,Revenue Operations Manager,https://linkedin.com/in/ava.moreau-25,conference
+Summit Health,https://www.summit-health.example,Logistics,1-10,United Kingdom,Noah Novak,noah.novak@summit-health.example,Operations Director,https://linkedin.com/in/noah.novak-26,webinar
+Nova Labs,https://www.nova-labs.example,Fintech,201-500,India,Priya Tanaka,priya.tanaka@nova-labs.example,Head of Marketing,,linkedin
+Pulse Robotics,https://www.pulse-robotics.example,Artificial Intelligence,1-10,Netherlands,Mateo Bianchi,mateo.bianchi@pulse-robotics.example,Senior Software Engineer,https://linkedin.com/in/mateo.bianchi-28,referral
+Quartz Works,https://www.quartz-works.example,Healthcare,201-500,Germany,Iris Silva,iris.silva@quartz-works.example,Chief Revenue Officer,https://linkedin.com/in/iris.silva-29,content_download
+Atlas Systems,https://www.atlas-systems.example,Fintech,1-10,Australia,Ava Lopez,ava.lopez@atlas-systems.example,Marketing Manager,,conference
+Ember Digital,https://www.ember-digital.example,Artificial Intelligence,201-500,United States,Noah Ivanov,noah.ivanov@ember-digital.example,Founder & CEO,https://linkedin.com/in/noah.ivanov-31,webinar
+Harbor Dynamics,https://www.harbor-dynamics.example,Healthcare,1-10,India,Priya Kim,priya.kim@harbor-dynamics.example,Revenue Operations Manager,https://linkedin.com/in/priya.kim-32,linkedin
+Lumen Cloud,https://www.lumen-cloud.example,SaaS,201-500,Netherlands,Mateo Haddad,mateo.haddad@lumen-cloud.example,Operations Director,,referral
+Kestrel Logistics,https://www.kestrel-logistics.example,Cybersecurity,1-10,Germany,Iris Costa,iris.costa@kestrel-logistics.example,Head of Marketing,https://linkedin.com/in/iris.costa-34,content_download
+Iron Analytics,https://www.iron-analytics.example,E-commerce,201-500,Australia,Ava Okafor,ava.okafor@iron-analytics.example,Senior Software Engineer,https://linkedin.com/in/ava.okafor-35,conference
+Sable Health,https://www.sable-health.example,Manufacturing,1-10,United States,Noah Berg,noah.berg@sable-health.example,Chief Revenue Officer,,webinar
+Juniper Labs,https://www.juniper-labs.example,Logistics,201-500,Canada,Priya Nair,priya.nair@juniper-labs.example,VP of Sales,https://linkedin.com/in/priya.nair-37,linkedin
+Delta Robotics,https://www.delta-robotics.example,Fintech,1-10,Singapore,Mateo Muller,mateo.muller@delta-robotics.example,Sales Development Representative,https://linkedin.com/in/mateo.muller-38,referral
+Echo Works,https://www.echo-works.example,Artificial Intelligence,201-500,United Kingdom,Iris Kowalski,iris.kowalski@echo-works.example,Growth Lead,,content_download
+North Cloud,https://www.north-cloud.example,Logistics,1-10,Australia,Ava Chen,ava.chen@north-cloud.example,Operations Director,https://linkedin.com/in/ava.chen-40,conference
+Blue Logistics,https://www.blue-logistics.example,Fintech,201-500,United States,Noah Rossi,noah.rossi@blue-logistics.example,Head of Marketing,https://linkedin.com/in/noah.rossi-41,webinar
+Vertex Analytics,https://www.vertex-analytics.example,Artificial Intelligence,1-10,Canada,Priya Fischer,priya.fischer@vertex-analytics.example,Senior Software Engineer,,linkedin
+Bright Health,https://www.bright-health.example,Healthcare,201-500,Singapore,Mateo Patel,mateo.patel@bright-health.example,Chief Revenue Officer,https://linkedin.com/in/mateo.patel-43,referral
+Cobalt Labs,https://www.cobalt-labs.example,SaaS,1-10,United Kingdom,Iris Dubois,iris.dubois@cobalt-labs.example,VP of Sales,https://linkedin.com/in/iris.dubois-44,content_download
+Orbit Robotics,https://www.orbit-robotics.example,Cybersecurity,201-500,India,Ava Moreau,ava.moreau@orbit-robotics.example,Sales Development Representative,,conference
+Summit Works,https://www.summit-works.example,E-commerce,1-10,Netherlands,Noah Novak,noah.novak@summit-works.example,Growth Lead,https://linkedin.com/in/noah.novak-46,webinar
+Nova Systems,https://www.nova-systems.example,Manufacturing,201-500,Germany,Priya Tanaka,priya.tanaka@nova-systems.example,Marketing Manager,https://linkedin.com/in/priya.tanaka-47,linkedin
+Pulse Digital,https://www.pulse-digital.example,Logistics,1-10,Singapore,Mateo Bianchi,mateo.bianchi@pulse-digital.example,Founder & CEO,,referral
+Quartz Dynamics,https://www.quartz-dynamics.example,Fintech,201-500,United Kingdom,Iris Silva,iris.silva@quartz-dynamics.example,Revenue Operations Manager,https://linkedin.com/in/iris.silva-49,content_download
+Atlas Cloud,https://www.atlas-cloud.example,Manufacturing,1-10,India,Ava Lopez,ava.lopez@atlas-cloud.example,Chief Revenue Officer,https://linkedin.com/in/ava.lopez-50,conference
+Ember Logistics,https://www.ember-logistics.example,Logistics,201-500,Netherlands,Noah Ivanov,noah.ivanov@ember-logistics.example,VP of Sales,,webinar
+Harbor Analytics,https://www.harbor-analytics.example,Fintech,1-10,Germany,Priya Kim,priya.kim@harbor-analytics.example,Sales Development Representative,https://linkedin.com/in/priya.kim-52,linkedin
+Lumen Health,https://www.lumen-health.example,Artificial Intelligence,201-500,Australia,Mateo Haddad,mateo.haddad@lumen-health.example,Growth Lead,https://linkedin.com/in/mateo.haddad-53,referral
+Kestrel Labs,https://www.kestrel-labs.example,Healthcare,1-10,United States,Iris Costa,iris.costa@kestrel-labs.example,Marketing Manager,,content_download
+Iron Robotics,https://www.iron-robotics.example,SaaS,201-500,Canada,Ava Okafor,ava.okafor@iron-robotics.example,Founder & CEO,https://linkedin.com/in/ava.okafor-55,conference
+Sable Works,https://www.sable-works.example,Cybersecurity,1-10,Netherlands,Noah Berg,noah.berg@sable-works.example,Revenue Operations Manager,https://linkedin.com/in/noah.berg-56,webinar
+Juniper Systems,https://www.juniper-systems.example,E-commerce,201-500,Germany,Priya Nair,priya.nair@juniper-systems.example,Operations Director,,linkedin
+Delta Digital,https://www.delta-digital.example,Manufacturing,1-10,Australia,Mateo Muller,mateo.muller@delta-digital.example,Head of Marketing,https://linkedin.com/in/mateo.muller-58,referral
+Echo Dynamics,https://www.echo-dynamics.example,Logistics,201-500,United States,Iris Kowalski,iris.kowalski@echo-dynamics.example,Senior Software Engineer,https://linkedin.com/in/iris.kowalski-59,content_download
+North Health,https://www.north-health.example,E-commerce,1-10,Canada,Ava Chen,ava.chen@north-health.example,Growth Lead,,conference
+Blue Labs,https://www.blue-labs.example,Manufacturing,201-500,Singapore,Noah Rossi,noah.rossi@blue-labs.example,Marketing Manager,https://linkedin.com/in/noah.rossi-61,webinar
+Vertex Robotics,https://www.vertex-robotics.example,Logistics,1-10,United Kingdom,Priya Fischer,priya.fischer@vertex-robotics.example,Founder & CEO,https://linkedin.com/in/priya.fischer-62,linkedin
+Bright Works,https://www.bright-works.example,Fintech,201-500,India,Mateo Patel,mateo.patel@bright-works.example,Revenue Operations Manager,,referral
+Cobalt Systems,https://www.cobalt-systems.example,Artificial Intelligence,1-10,United States,Iris Dubois,iris.dubois@cobalt-systems.example,Operations Director,https://linkedin.com/in/iris.dubois-64,content_download
+Orbit Digital,https://www.orbit-digital.example,Healthcare,201-500,Canada,Ava Moreau,ava.moreau@orbit-digital.example,Head of Marketing,https://linkedin.com/in/ava.moreau-65,conference
+Summit Dynamics,https://www.summit-dynamics.example,SaaS,1-10,Singapore,Noah Novak,noah.novak@summit-dynamics.example,Senior Software Engineer,,webinar
+Nova Cloud,https://www.nova-cloud.example,Cybersecurity,201-500,United Kingdom,Priya Tanaka,priya.tanaka@nova-cloud.example,Chief Revenue Officer,https://linkedin.com/in/priya.tanaka-67,linkedin
+Pulse Logistics,https://www.pulse-logistics.example,E-commerce,1-10,India,Mateo Bianchi,mateo.bianchi@pulse-logistics.example,VP of Sales,https://linkedin.com/in/mateo.bianchi-68,referral
+Quartz Analytics,https://www.quartz-analytics.example,Manufacturing,201-500,Netherlands,Iris Silva,iris.silva@quartz-analytics.example,Sales Development Representative,,content_download
+Atlas Health,https://www.atlas-health.example,Cybersecurity,1-10,Germany,Ava Lopez,ava.lopez@atlas-health.example,Revenue Operations Manager,https://linkedin.com/in/ava.lopez-70,conference
+Ember Labs,https://www.ember-labs.example,E-commerce,201-500,Australia,Noah Ivanov,noah.ivanov@ember-labs.example,Operations Director,https://linkedin.com/in/noah.ivanov-71,webinar
+Harbor Robotics,https://www.harbor-robotics.example,Manufacturing,1-10,United Kingdom,Priya Kim,priya.kim@harbor-robotics.example,Head of Marketing,,linkedin
+Lumen Works,https://www.lumen-works.example,Logistics,201-500,India,Mateo Haddad,mateo.haddad@lumen-works.example,Senior Software Engineer,https://linkedin.com/in/mateo.haddad-73,referral
+Kestrel Systems,https://www.kestrel-systems.example,Fintech,1-10,Netherlands,Iris Costa,iris.costa@kestrel-systems.example,Chief Revenue Officer,https://linkedin.com/in/iris.costa-74,content_download
+Iron Digital,https://www.iron-digital.example,Artificial Intelligence,201-500,Germany,Ava Okafor,ava.okafor@iron-digital.example,VP of Sales,,conference
+Sable Dynamics,https://www.sable-dynamics.example,Healthcare,1-10,Australia,Noah Berg,noah.berg@sable-dynamics.example,Sales Development Representative,https://linkedin.com/in/noah.berg-76,webinar
+Juniper Cloud,https://www.juniper-cloud.example,SaaS,201-500,United States,Priya Nair,priya.nair@juniper-cloud.example,Growth Lead,https://linkedin.com/in/priya.nair-77,linkedin
+Delta Logistics,https://www.delta-logistics.example,Cybersecurity,1-10,Canada,Mateo Muller,mateo.muller@delta-logistics.example,Marketing Manager,,referral
+Echo Analytics,https://www.echo-analytics.example,E-commerce,201-500,Singapore,Iris Kowalski,iris.kowalski@echo-analytics.example,Founder & CEO,https://linkedin.com/in/iris.kowalski-79,content_download
+North Works,https://www.north-works.example,SaaS,1-10,Germany,Ava Chen,ava.chen@north-works.example,Senior Software Engineer,https://linkedin.com/in/ava.chen-80,conference
+Blue Systems,https://www.blue-systems.example,Cybersecurity,201-500,Australia,Noah Rossi,noah.rossi@blue-systems.example,Chief Revenue Officer,,webinar
+Vertex Digital,https://www.vertex-digital.example,E-commerce,1-10,United States,Priya Fischer,priya.fischer@vertex-digital.example,VP of Sales,https://linkedin.com/in/priya.fischer-82,linkedin
+Bright Dynamics,https://www.bright-dynamics.example,Manufacturing,201-500,Canada,Mateo Patel,mateo.patel@bright-dynamics.example,Sales Development Representative,https://linkedin.com/in/mateo.patel-83,referral
+Cobalt Cloud,https://www.cobalt-cloud.example,Logistics,1-10,Singapore,Iris Dubois,iris.dubois@cobalt-cloud.example,Growth Lead,,content_download
+Orbit Logistics,https://www.orbit-logistics.example,Fintech,201-500,United Kingdom,Ava Moreau,ava.moreau@orbit-logistics.example,Marketing Manager,https://linkedin.com/in/ava.moreau-85,conference
+Summit Analytics,https://www.summit-analytics.example,Artificial Intelligence,1-10,India,Noah Novak,noah.novak@summit-analytics.example,Founder & CEO,https://linkedin.com/in/noah.novak-86,webinar
+Nova Health,https://www.nova-health.example,Healthcare,201-500,Netherlands,Priya Tanaka,priya.tanaka@nova-health.example,Revenue Operations Manager,,linkedin
+Pulse Labs,https://www.pulse-labs.example,SaaS,1-10,Canada,Mateo Bianchi,mateo.bianchi@pulse-labs.example,Operations Director,https://linkedin.com/in/mateo.bianchi-88,referral
+Quartz Robotics,https://www.quartz-robotics.example,Cybersecurity,201-500,Singapore,Iris Silva,iris.silva@quartz-robotics.example,Head of Marketing,https://linkedin.com/in/iris.silva-89,content_download
+Atlas Works,https://www.atlas-works.example,Healthcare,1-10,United Kingdom,Ava Lopez,ava.lopez@atlas-works.example,Sales Development Representative,,conference
+Ember Systems,https://www.ember-systems.example,SaaS,201-500,India,Noah Ivanov,noah.ivanov@ember-systems.example,Growth Lead,https://linkedin.com/in/noah.ivanov-91,webinar
+Harbor Digital,https://www.harbor-digital.example,Cybersecurity,1-10,Netherlands,Priya Kim,priya.kim@harbor-digital.example,Marketing Manager,https://linkedin.com/in/priya.kim-92,linkedin
+Lumen Dynamics,https://www.lumen-dynamics.example,E-commerce,201-500,Germany,Mateo Haddad,mateo.haddad@lumen-dynamics.example,Founder & CEO,,referral
+Kestrel Cloud,https://www.kestrel-cloud.example,Manufacturing,1-10,Australia,Iris Costa,iris.costa@kestrel-cloud.example,Revenue Operations Manager,https://linkedin.com/in/iris.costa-94,content_download
+Iron Logistics,https://www.iron-logistics.example,Logistics,201-500,United States,Ava Okafor,ava.okafor@iron-logistics.example,Operations Director,https://linkedin.com/in/ava.okafor-95,conference
+Sable Analytics,https://www.sable-analytics.example,Fintech,1-10,India,Noah Berg,noah.berg@sable-analytics.example,Head of Marketing,,webinar
+Juniper Health,https://www.juniper-health.example,Artificial Intelligence,201-500,Netherlands,Priya Nair,priya.nair@juniper-health.example,Senior Software Engineer,https://linkedin.com/in/priya.nair-97,linkedin
+Delta Labs,https://www.delta-labs.example,Healthcare,1-10,Germany,Mateo Muller,mateo.muller@delta-labs.example,Chief Revenue Officer,https://linkedin.com/in/mateo.muller-98,referral
+Echo Robotics,https://www.echo-robotics.example,SaaS,201-500,Australia,Iris Kowalski,iris.kowalski@echo-robotics.example,VP of Sales,,content_download
+Cobalt Digital Inc,https://www.cobalt-digital.example,Logistics,1-10,India,Iris Dubois,iris.dubois@cobalt-digital.example,Senior Software Engineer,https://linkedin.com/in/iris.dubois-4,content_download
+Broken Contact Co,brokenco.example,,,,Bad Email,not-an-email,,,
+,,,,,No Company,nobody@example.com,,,

@@ -1,0 +1,71 @@
+LeadFlow demo against http://127.0.0.1:8000
+
+Phase 1 - Account
+  Registered demo-8df4cc22@leadflow.demo
+
+Phase 2 - Synthetic dataset
+  100 valid leads + 1 duplicate + 2 invalid rows = 103 CSV rows (18425 bytes)
+  Saved demo/demo_leads_100.csv
+
+Phase 3 - Upload and pipeline
+  Import job 6801a48c-2062-4758-8e1e-84554f70b696 accepted (HTTP 202), workflow 8d9de336-4757-49ae-a066-ce4fd209cf68
+
+Phase 4 - Workflow stopped for human approval
+  Import: total=103 valid=100 invalid=2 duplicates=1 created=100 updated=0
+  step validate_file            status=succeeded  attempts=1 duration_ms=1
+  step clean_records            status=succeeded  attempts=1 duration_ms=6
+  step detect_duplicates        status=succeeded  attempts=1 duration_ms=0
+  step save_leads               status=succeeded  attempts=1 duration_ms=90
+  step enrich_companies         status=succeeded  attempts=2 duration_ms=147
+  step calculate_scores         status=succeeded  attempts=1 duration_ms=72
+  step generate_email_drafts    status=succeeded  attempts=1 duration_ms=98
+  step wait_for_approval        status=waiting    attempts=1 duration_ms=2
+  [PASS] CSV had 103 data rows
+  [PASS] 2 invalid rows were rejected and reported
+  [PASS] 1 duplicate row inside the file was removed
+  [PASS] 100 valid leads were created
+  [PASS] 100 companies were created
+  [PASS] enrichment succeeded on attempt 2 after a retry
+  [PASS] retry history contains the simulated external API timeout
+  [PASS] workflow is paused at wait_for_approval
+  [PASS] 100 email drafts await human approval
+  [PASS] workflow status is waiting_approval
+  [PASS] draft review queue has 100 pending drafts
+  [PASS] lead list has 100 leads
+
+Phase 5 - Enrichment, scoring and drafts
+  Average score: 79.8 | priority mix: {'high': 66, 'medium': 30, 'low': 4}
+  Draft providers: ['template']
+  [PASS] all 100 leads have an explainable score
+  [PASS] no email is sent before approval
+  [PASS] zero deliveries exist before approval
+  [PASS] editing a draft creates version 2 and keeps it pending
+
+Phase 6 - Human approval
+  Bulk approved 100 drafts; pending remaining: 0
+  [PASS] all 100 drafts were approved
+
+Phase 7 - Resume, delivery and verification
+  Workflow status: completed in 1859 ms
+  send_approved_emails: {'total': 100, 'queued': 100, 'skipped': 0}
+  deliveries after worker finished: 100
+  [PASS] workflow completed after approval
+  [PASS] funnel is 100 at every stage: {'leads': 100, 'enriched': 100, 'scored': 100, 'drafted': 100, 'approved': 100, 'sent': 100}
+  [PASS] 100 deliveries recorded with status sent
+  [PASS] all deliveries used the mock email provider
+  [PASS] 100 drafts are now in status sent
+  [PASS] the sent email used the approved version 2 snapshot
+  [PASS] exactly one delivery per approved draft (idempotent)
+
+Phase 8 - Workflow timeline
+  validate_file            succeeded  attempts=1 retries=0
+  clean_records            succeeded  attempts=1 retries=0
+  detect_duplicates        succeeded  attempts=1 retries=0
+  save_leads               succeeded  attempts=1 retries=0
+  enrich_companies         succeeded  attempts=2 retries=1
+  calculate_scores         succeeded  attempts=1 retries=0
+  generate_email_drafts    succeeded  attempts=1 retries=0
+  wait_for_approval        succeeded  attempts=2 retries=0
+  send_approved_emails     succeeded  attempts=1 retries=0
+
+ALL DEMO CHECKS PASSED
