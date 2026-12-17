@@ -28,7 +28,7 @@ flowchart LR
     C --> P
     C --> R
     B[Celery beat<br/>outbox sweep] --> R
-    C -->|approved drafts| X[Mock / Gmail provider]
+    C -->|approved drafts| X[Mock / SMTP / Gmail provider]
     A -->|mock / HTTP| E[Enrichment provider]
 ```
 
@@ -133,7 +133,7 @@ backend/
   scripts/       demo_pipeline.py, smoke_test.sh
   tests/         pytest suite (26 tests)
 frontend/
-  src/           React + TS app: 15 pages, typed API client, auth context
+  src/           React + TS app: 16 pages (including How it works), typed API client, auth context
 demo/            demo output, summary, synthetic CSV
 docs/            architecture, API, database, workflow engine, integrations,
                  engineering decisions, deployment
@@ -150,6 +150,8 @@ docs/            architecture, API, database, workflow engine, integrations,
 | [docs/WORKFLOW_ENGINE.md](docs/WORKFLOW_ENGINE.md) | Steps, states, retries, approval resume, outbox |
 | [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) | Mock and real adapters, what is verified |
 | [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md) | Trade-offs and alternatives |
+| [docs/SECURITY.md](docs/SECURITY.md) | Security layers, live deployment checklist, known limits |
+| [docs/LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md) | Render Blueprint live deploy, HTTPS, secrets, post-deploy checks |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Local and Docker deployment, env vars |
 
 ## Environment variables
@@ -166,17 +168,25 @@ All variables are documented in [.env.example](.env.example). The most important
 | `ENRICHMENT_PROVIDER` | `mock` | `mock` or `generic` |
 | `ENRICHMENT_SIMULATE_FAILURE` | `false` | Demo: first N enrichment calls of a run time out |
 | `LLM_PROVIDER` | `template` | `template` or `openai` |
-| `EMAIL_PROVIDER` | `mock` | `mock` or `gmail` |
-| `EMAIL_ALLOW_REAL_SEND` | `false` | Must be `true` together with Gmail settings |
+| `EMAIL_PROVIDER` | `mock` | `mock`, `smtp` or `gmail` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | — | SMTP server for real sending (`SMTP_USE_TLS=true` for STARTTLS, `SMTP_USE_SSL=true` for implicit TLS) |
+| `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | — | Sender shown in sent email |
+| `EMAIL_ALLOW_REAL_SEND` | `false` | Must be `true` together with SMTP or Gmail settings |
+| `ENVIRONMENT` | `development` | Set `production` on a live server; unsafe configs then fail at startup |
+| `ALLOWED_HOSTS` | — | Accepted `Host` headers. Required (no `*`) in production |
+| `CORS_ORIGINS` | local dev | Allowed origins. Must be `https://` and no `*` in production |
+| `API_RATE_LIMIT_PER_MINUTE` | `600` | General API limit per client IP (`0` disables it) |
+| `TRUST_PROXY_HEADERS` | `false` | Set `true` only behind your own reverse proxy |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | `20` | Login/register rate limit per IP + email |
 
 ## Known limitations
 
-- **Real providers are not live-tested.** The generic HTTP enrichment adapter, the OpenAI-compatible LLM adapter and the Gmail adapter are implemented behind interfaces with mocks, but no real credentials were used.
+- **Real providers are not live-tested against external services.** The generic HTTP enrichment adapter, the OpenAI-compatible LLM adapter and the Gmail adapter are implemented behind interfaces with mocks, but no real credentials were used. The SMTP sender was verified end-to-end against a local test SMTP server (`tests/test_smtp_email.py`), not a third-party mail provider.
 - **Docker is unverified.** Files are included; the local machine had no Docker.
 - **Single worker assumption.** Resume/cancel use row updates; no distributed lock is needed at this scale, but two workers could race on the same run under heavy load.
 - **Reference data is static.** Industry, country, size and seniority rules are keyword lists, not a paid data source.
 - **No frontend automated tests.**
+- **Security scope.** Sessions live in `localStorage`, and there is no email verification, password reset, or MFA. See [docs/SECURITY.md](docs/SECURITY.md).
 - **`workflow_steps.attempt` counts the first try as 1**, so `attempt 2 of 3` means the second try succeeded after one retry.
 
 ## License

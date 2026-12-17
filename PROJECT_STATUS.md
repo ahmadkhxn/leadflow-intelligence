@@ -4,7 +4,7 @@ Last updated: 2026-12-17
 
 ## Current state
 
-All 13 phases are implemented. Backend tests pass (26/26). The live demo passes with a real Celery worker and Redis. The frontend builds and shows live data in a browser. Documentation and Docker files are written. Docker itself could not be built on this machine (Docker is not installed).
+All 13 phases are implemented, plus follow-up additions (SMTP email provider, How it works page, security hardening). Backend tests pass (47/47). The live demo passes with a real Celery worker and Redis. The frontend builds and shows live data in a browser. Documentation and Docker files are written. Docker itself could not be built on this machine (Docker is not installed).
 
 ## Phase log
 
@@ -21,14 +21,17 @@ All 13 phases are implemented. Backend tests pass (26/26). The live demo passes 
 | 9 | Human approval: approve/reject/bulk approve, edit resets approval, approved snapshot used for sending | Done | `test_drafts_delivery.py` |
 | 10 | Delivery: outbox, idempotency, retry/backoff, permanent errors, `unknown` status, Celery tasks + beat | Done | `test_workflows_misc.py`, demo 100 sent |
 | 11 | Workflow engine: 9 persisted steps, retries with history, waiting_approval pause, auto resume, retry/cancel APIs | Done | `test_workflows_misc.py`, `test_enrichment_scoring.py`, Workflow detail page |
-| 12 | Frontend: 15 React pages, typed API client, auth context with token refresh, navigation | Done | `npm run build` passes, browser check of 8 pages with live data |
+| 12 | Frontend: 16 React pages (including How it works), typed API client, auth context with token refresh, navigation | Done | `npm run build` passes, browser check of 8 pages with live data; How it works page not yet viewed in browser |
 | 13 | Analytics, audit, integrations status, demo script, docs, Docker, GitHub | Done | See below |
+| 14 | Follow-ups: SMTP email provider + connection check; How it works page; security hardening (headers, limits, production guards, nginx headers, non-root container) | Done | `test_smtp_email.py`, `test_security.py`, `docs/SECURITY.md`, `npm run build` |
+| 15 | Live deployment path and public repo hardening: Render Blueprint (`render.yaml`), `VITE_API_BASE_URL` frontend support, CI secret scan + tests, Dependabot, root `SECURITY.md`, GitHub scanning settings | Done (config written; Render deploy not executed from here) | `render.yaml`, `docs/LIVE_DEPLOYMENT.md`, `.github/workflows/ci.yml`, `SECURITY.md` |
 
 ## Tests and commands actually run
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && ../.venv/bin/python -m pytest tests -q` | **26 passed** |
+| Backend tests | `cd backend && ../.venv/bin/python -m pytest tests -q` | **47 passed** |
+| Production mode check | import `app.main` with `ENVIRONMENT=production` and safe settings | `/docs` and `/openapi.json` 404, bad Host 400, HSTS on HTTPS; unsafe CORS fails at startup |
 | Migrations | `cd backend && ../.venv/bin/alembic upgrade head` | 17 tables + `alembic_version` |
 | Live API | `uvicorn app.main:app` | `/health/live` 200, `/health/ready` `{"status":"ready","database":"up","redis":"up"}` |
 | Live worker | `celery -A app.worker.celery_app worker --pool=solo` | `celery@... ready.`; real async execution observed |
@@ -57,17 +60,17 @@ All 13 phases are implemented. Backend tests pass (26/26). The live demo passes 
 | 13 | Workflow logs persist in PostgreSQL | **VERIFIED** | `workflow_executions` + `workflow_steps` rows with attempts, durations, outputs and retry history shown on the Workflow detail page |
 | 14 | Retries work | **VERIFIED** | Simulated enrichment timeout: attempt 1 failed, attempt 2 succeeded; retry history recorded; delivery transient retry test (3 calls) |
 | 15 | Failure recovery works | **VERIFIED** | Exhausted workflow fails cleanly, imported data kept, manual `/retry` recovers; permanent delivery error not retried; timeout → `unknown` |
-| 16 | Mock email delivery works | **VERIFIED** | 100 delivery records status `sent`, provider `mock`, one delivery per approved draft (idempotent), via outbox worker |
+| 16 | Mock email delivery works | **VERIFIED** | 100 delivery records status `sent`, provider `mock`, one delivery per approved draft (idempotent), via outbox worker. Optional SMTP sender verified against a local test SMTP server (`tests/test_smtp_email.py`); external SMTP service not called |
 | 17 | Analytics use actual database records | **VERIFIED** | Dashboard numbers matched the database (100 leads, 100 drafted, 100 approved→0 pending, funnel 100 sent after approval); `test_audit_log_and_analytics_after_full_flow` |
 | 18 | The frontend communicates with the backend | **VERIFIED** | All API calls in browser returned 200 against the live backend on 8 pages; sign-in through the login form's submit handler created tokens and opened the dashboard with live data |
-| 19 | Automated tests pass | **VERIFIED** | 26/26 backend tests pass. No frontend automated tests |
+| 19 | Automated tests pass | **VERIFIED** | 47/47 backend tests pass, including the SMTP delivery and security tests. No frontend automated tests |
 | 20 | Docker setup is reproducible | **BLOCKED** | `docker-compose.yml`, backend and frontend Dockerfiles and nginx config are written, but Docker is not installed on this machine, so the build was not verified |
 | 21 | Documentation is complete | **VERIFIED** | `README.md`, this file, and 7 docs under `docs/` with Mermaid ER and workflow diagrams |
 
 ### Verification types
 
 - **Real-service verification:** PostgreSQL 16, Redis, Celery worker, FastAPI, Vite dev server.
-- **Mock-based integration verification:** enrichment, LLM (template), email delivery (mock). Real external providers are not verified.
+- **Mock-based integration verification:** enrichment, LLM (template), email delivery (mock). SMTP sending is verified against a real local SMTP server started by the test suite. External services and the Gmail API adapter are not verified.
 - **Unit/API tests:** pytest suite with FastAPI TestClient and real PostgreSQL test database.
 
 ## Bugs found and fixed during verification
@@ -86,8 +89,11 @@ All 13 phases are implemented. Backend tests pass (26/26). The live demo passes 
 ## Known limitations
 
 - Docker compose was not run (Docker unavailable).
+- The Render Blueprint is written and documented, but no live Render deployment was performed from this machine.
 - Generic HTTP enrichment, OpenAI-compatible LLM and Gmail adapters are code-complete but not live-tested.
+- SMTP sending is tested against a local test server only. A real mail provider needs `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `EMAIL_ALLOW_REAL_SEND=true`.
 - No frontend automated test suite.
+- Security limits are listed in `docs/SECURITY.md` (tokens in `localStorage`, no email verification or password reset, no MFA, no dependency scanner in CI).
 - Frontend bundle is ~792 kB minified (no code splitting yet).
 
 ## Next steps

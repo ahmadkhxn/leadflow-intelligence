@@ -2,7 +2,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     max_csv_rows: int = 5000
     auth_rate_limit_per_minute: int = 20
 
+    # Security
+    allowed_hosts: str = ""  # Comma-separated Host headers to accept. Required in production.
+    api_rate_limit_per_minute: int = 600  # Per client IP across /api/v1. 0 disables it.
+    max_request_bytes: int = 1 * 1024 * 1024  # Bodies above this are rejected (uploads have their own limit).
+    trust_proxy_headers: bool = False  # Set true only behind a reverse proxy you control.
+
     # Enrichment
     enrichment_provider: Literal["mock", "generic"] = "mock"
     enrichment_api_url: str = ""
@@ -58,10 +64,16 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 20.0
 
     # Email delivery
-    email_provider: Literal["mock", "gmail"] = "mock"
+    email_provider: Literal["mock", "gmail", "smtp"] = "mock"
     email_from_address: str = "outreach@leadflow.local"
     email_from_name: str = "LeadFlow Outreach"
     gmail_access_token: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_use_tls: bool = True
+    smtp_use_ssl: bool = False
     email_allow_real_send: bool = False
     email_timeout_seconds: float = 10.0
     email_max_attempts: int = 3
@@ -78,9 +90,49 @@ class Settings(BaseSettings):
             raise ValueError("SECRET_KEY still has the example value. Set a real random value.")
         return v
 
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        """Accept hosted database URLs such as Render's postgresql://... and add the psycopg2 driver."""
+        if v.startswith("postgres://"):
+            v = "postgresql://" + v[len("postgres://"):]
+        if v.startswith("postgresql://"):
+            v = "postgresql+psycopg2://" + v[len("postgresql://"):]
+        return v
+
+    @model_validator(mode="after")
+    def production_hardening(self):
+        """Refuse to start in production with unsafe defaults."""
+        if self.environment != "production":
+            return self
+        problems: list[str] = []
+        origins = self.cors_origins_list
+        if not origins:
+            problems.append("CORS_ORIGINS must list your frontend origin(s)")
+        elif any(o == "*" or not o.startswith("https://") for o in origins):
+            problems.append("CORS_ORIGINS must use https:// and must not contain *")
+        hosts = self.allowed_hosts_list
+        if not hosts:
+            problems.append("ALLOWED_HOSTS must list your API host name(s)")
+        elif "*" in hosts:
+            problems.append("ALLOWED_HOSTS must not contain *")
+        if self.debug:
+            problems.append("DEBUG must be false")
+        if len(set(self.secret_key)) < 10:
+            problems.append("SECRET_KEY must be a strong random value")
+        if "leadflow:leadflow@" in self.database_url:
+            problems.append("DATABASE_URL must use a real password, not the default")
+        if problems:
+            raise ValueError("Unsafe production configuration: " + "; ".join(problems))
+        return self
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+
+    @property
+    def allowed_hosts_list(self) -> list[str]:
+        return [item.strip() for item in self.allowed_hosts.split(",") if item.strip()]
 
     @property
     def broker_url(self) -> str:

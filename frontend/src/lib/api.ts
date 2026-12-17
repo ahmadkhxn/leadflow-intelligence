@@ -4,7 +4,11 @@ import type { Tokens } from '../types'
 const ACCESS_KEY = 'lf_access'
 const REFRESH_KEY = 'lf_refresh'
 
-export const api = axios.create({ baseURL: '/api/v1', timeout: 120000 })
+// In local development the API is proxied at /api/v1. On a live deploy (for example a Render static site),
+// set VITE_API_BASE_URL=https://your-api-host/api/v1 at build time.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '')
+
+export const api = axios.create({ baseURL: API_BASE, timeout: 120000 })
 
 export function saveTokens(tokens: Tokens) {
   localStorage.setItem(ACCESS_KEY, tokens.access_token)
@@ -32,7 +36,7 @@ async function refreshAccessToken(): Promise<string | null> {
   const refresh = localStorage.getItem(REFRESH_KEY)
   if (!refresh) return null
   try {
-    const res = await axios.post('/api/v1/auth/refresh', { refresh_token: refresh })
+    const res = await axios.post(`${API_BASE}/auth/refresh`, { refresh_token: refresh })
     saveTokens(res.data.tokens)
     return res.data.tokens.access_token as string
   } catch {

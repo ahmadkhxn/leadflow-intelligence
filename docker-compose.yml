@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: leadflow
       POSTGRES_DB: leadflow
     ports:
-      - "5432:5432"
+      # Bound to loopback so the database is not reachable from the network.
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -18,7 +19,8 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      # Bound to loopback so Redis is not reachable from the network.
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -37,15 +39,23 @@ services:
       CELERY_RESULT_BACKEND: redis://redis:6379/2
       CELERY_TASK_ALWAYS_EAGER: "false"
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      TRUST_PROXY_HEADERS: "true"
       ENRICHMENT_PROVIDER: mock
       LLM_PROVIDER: template
-      EMAIL_PROVIDER: mock
-      EMAIL_ALLOW_REAL_SEND: "false"
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-mock}
+      EMAIL_ALLOW_REAL_SEND: ${EMAIL_ALLOW_REAL_SEND:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-false}
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000"
     ports:
-      - "8000:8000"
+      # Loopback only. Browsers reach the API through the frontend's /api proxy.
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -70,8 +80,14 @@ services:
       CELERY_TASK_ALWAYS_EAGER: "false"
       ENRICHMENT_PROVIDER: mock
       LLM_PROVIDER: template
-      EMAIL_PROVIDER: mock
-      EMAIL_ALLOW_REAL_SEND: "false"
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-mock}
+      EMAIL_ALLOW_REAL_SEND: ${EMAIL_ALLOW_REAL_SEND:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-false}
     command: celery -A app.worker.celery_app worker --loglevel=INFO
     depends_on:
       postgres:

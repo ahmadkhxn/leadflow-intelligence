@@ -8,7 +8,7 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import AuthError, ConflictError
-from app.core.rate_limit import check_rate_limit
+from app.core.rate_limit import check_rate_limit, client_ip
 from app.core.security import create_access_token, generate_refresh_token, hash_password, hash_token, verify_password
 from app.models import RefreshToken, User
 from app.schemas import AuthResponse, LoginRequest, LogoutRequest, RefreshRequest, RegisterRequest, TokenPair, UserOut, UserUpdate
@@ -16,9 +16,12 @@ from app.services.audit import record_audit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+# Verifying against this hash when the email is unknown keeps login timing similar for all inputs.
+_DUMMY_HASH = hash_password("leadflow-dummy-password-for-timing")
+
 
 def _client_key(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+    return client_ip(request)
 
 
 def _issue_tokens(db, user: User) -> TokenPair:
@@ -62,7 +65,10 @@ def login(payload: LoginRequest, request: Request, db: DbSession) -> AuthRespons
     email = payload.email.strip().lower()
     check_rate_limit(f"login:{_client_key(request)}:{email}")
     user = db.scalar(select(User).where(User.email == email))
-    if user is None or not verify_password(payload.password, user.password_hash):
+    if user is None:
+        verify_password(payload.password, _DUMMY_HASH)
+        raise AuthError("Invalid email or password", code="invalid_credentials")
+    if not verify_password(payload.password, user.password_hash):
         raise AuthError("Invalid email or password", code="invalid_credentials")
     record_audit(db, user_id=user.id, action="auth.login", entity_type="user", entity_id=user.id)
     db.commit()
@@ -71,7 +77,8 @@ def login(payload: LoginRequest, request: Request, db: DbSession) -> AuthRespons
 
 
 @router.post("/refresh", response_model=AuthResponse)
-def refresh(payload: RefreshRequest, db: DbSession) -> AuthResponse:
+def refresh(payload: RefreshRequest, request: Request, db: DbSession) -> AuthResponse:
+    check_rate_limit(f"refresh:{_client_key(request)}")
     token_hash = hash_token(payload.refresh_token)
     row = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
     now = datetime.now(timezone.utc)

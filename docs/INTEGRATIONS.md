@@ -6,7 +6,7 @@ LeadFlow has three external capabilities, each behind a provider interface. The 
 |---|---|---|---|
 | Company enrichment | `mock` (deterministic, no network) | `generic` HTTP endpoint | Mock verified. Generic adapter not live-tested. |
 | Email copy | `template` (deterministic) | `openai` (OpenAI-compatible chat completions) | Template verified. LLM adapter not live-tested. |
-| Email delivery | `mock` (records only) | `gmail` (Gmail API send) | Mock verified. Gmail adapter not live-tested. |
+| Email delivery | `mock` (records only) | `smtp` (any SMTP server) or `gmail` (Gmail API send) | Mock verified. SMTP verified against a real local test SMTP server. Gmail adapter not live-tested. |
 
 ## Enrichment
 
@@ -52,6 +52,15 @@ LeadFlow has three external capabilities, each behind a provider interface. The 
 - Writes an `email_delivery_records` row with `provider="mock"`, `status="sent"`, the approved version and the recipient.
 - No real email leaves the system.
 
+**SMTP provider**
+- Requires `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `EMAIL_FROM_ADDRESS` and `EMAIL_ALLOW_REAL_SEND=true`. Without the explicit flag the provider refuses and reports a configuration error.
+- Optional: `SMTP_PORT` (default `587`), `SMTP_USERNAME` and `SMTP_PASSWORD` (login is done when a username is set), `SMTP_USE_TLS=true` (STARTTLS, default) or `SMTP_USE_SSL=true` with `SMTP_USE_TLS=false` (implicit TLS, usually port `465`).
+- Works with any SMTP server: Gmail with an app password, Outlook, SendGrid, Mailgun, Postmark, Amazon SES and others.
+- Sends the approved snapshot as a MIME message and sets a `Message-ID` header. The message ID is stored in `email_delivery_records.provider_message_id`.
+- Authentication failures and 5xx SMTP replies are permanent (not retried). Connection failures, 4xx SMTP replies and timeouts before the message is submitted are transient (retried with backoff up to `EMAIL_MAX_ATTEMPTS`).
+- **A dropped connection during submission is ambiguous:** the email may have been accepted. The delivery is marked `unknown` and is not retried automatically, so a lead never receives the same email twice.
+- The Integrations page **Test connection** button opens a real SMTP session, logs in and sends `NOOP`, then closes it without sending any email.
+
 **Gmail provider**
 - Requires `EMAIL_PROVIDER=gmail`, `GMAIL_ACCESS_TOKEN` and `EMAIL_ALLOW_REAL_SEND=true`. Without the explicit flag the provider refuses and reports a configuration error; tests assert it is blocked by default.
 - Sends through the Gmail API with `httpx` and `EMAIL_TIMEOUT_SECONDS`.
@@ -66,9 +75,9 @@ LeadFlow has three external capabilities, each behind a provider interface. The 
 ## Integration status
 
 - `GET /api/v1/integrations` reports for each category: provider, mode (`mock` / `real`), configured, status, note.
-- `POST /api/v1/integrations/{category}/test` performs a safe check and stores the status in `integration_accounts`. No real email is sent.
+- `POST /api/v1/integrations/{category}/test` performs a safe check and stores the status in `integration_accounts`. For the SMTP email provider it opens a real SMTP session and logs in, but sends no email. It reports `connected` or `error` with a short note.
 - Secrets in `integration_accounts.encrypted_secret` are encrypted with Fernet using `ENCRYPTION_KEY`. Secrets are never returned by the API or written to audit logs.
 
 ## What is not verified
 
-No real API key was available during development. The generic enrichment, OpenAI-compatible LLM and Gmail adapters are written, typed and follow the documented protocols, but no live call to those services was made. To verify them, configure the variables above with your own credentials, set `EMAIL_ALLOW_REAL_SEND=true` for Gmail only after testing with an inbox you own, then import a single lead and inspect the draft's `generation_metadata` and the delivery record.
+No external API key was available during development. The generic enrichment, OpenAI-compatible LLM and Gmail adapters are written, typed and follow the documented protocols, but no live call to an external service was made. The SMTP provider was verified end-to-end against a real local SMTP server started by the test suite (`tests/test_smtp_email.py`), including login, message delivery and outbox integration; a real third-party mail provider was not called. To verify any real provider, configure the variables above with your own credentials, set `EMAIL_ALLOW_REAL_SEND=true` only after testing with an inbox you own, click **Test connection** on the Integrations page for SMTP, then import a single lead and inspect the draft's `generation_metadata` and the delivery record.

@@ -1,0 +1,206 @@
+# Render Blueprint for LeadFlow Intelligence.
+#
+# This file contains NO secret values. Render generates the secret key or asks you for
+# environment-specific values (marked `sync: false`) during Blueprint creation.
+# Step-by-step guide: docs/LIVE_DEPLOYMENT.md
+#
+# What you get:
+#   - Managed PostgreSQL (internal only)
+#   - Managed Key Value / Redis (internal only)
+#   - Docker web service for the FastAPI API (runs migrations on start)
+#   - Docker background worker for Celery
+#   - Docker beat scheduler for the outbox sweep
+#   - Static site for the React frontend (TLS included by Render)
+#
+# Cost note: Render free web services, static sites, Postgres and Key Value exist, but
+# background workers need a paid instance and free Postgres expires after 30 days.
+# For a zero-cost demo, remove the `leadflow-worker` and `leadflow-beat` services below
+# and add `CELERY_TASK_ALWAYS_EAGER` with value "true" to the API service env vars.
+
+databases:
+  - name: leadflow-db
+    databaseName: leadflow
+    user: leadflow
+    plan: free
+    ipAllowList: [] # no public IPs; services connect over Render's private network
+
+envVarGroups:
+  - name: leadflow-shared
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: LOG_LEVEL
+        value: INFO
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: AUTH_RATE_LIMIT_PER_MINUTE
+        value: "20"
+      - key: API_RATE_LIMIT_PER_MINUTE
+        value: "600"
+      - key: ENRICHMENT_PROVIDER
+        value: mock
+      - key: ENRICHMENT_SIMULATE_FAILURE
+        value: "false"
+      - key: LLM_PROVIDER
+        value: template
+      - key: EMAIL_PROVIDER
+        value: mock
+      - key: EMAIL_ALLOW_REAL_SEND
+        value: "false"
+      - key: WORKFLOW_RETRY_BACKOFF_SECONDS
+        value: "2"
+      - key: OUTBOX_POLL_SECONDS
+        value: "2"
+
+services:
+  - type: web
+    name: leadflow-api
+    runtime: docker
+    repo: https://github.com/ahmadkhxn/leadflow-intelligence
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    healthCheckPath: /health/ready
+    autoDeployTrigger: commit
+    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - fromGroup: leadflow-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: leadflow-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      # Set after creation: your API host name, e.g. leadflow-api.onrender.com
+      - key: ALLOWED_HOSTS
+        sync: false
+      # Set after creation: your frontend origin, e.g. https://leadflow-web.onrender.com
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: worker
+    name: leadflow-worker
+    runtime: docker
+    repo: https://github.com/ahmadkhxn/leadflow-intelligence
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: 0.5c-512mb # background workers need a paid instance (not free)
+    region: oregon
+    autoDeployTrigger: commit
+    dockerCommand: celery -A app.worker.celery_app worker --loglevel=INFO --concurrency=1
+    envVars:
+      - fromGroup: leadflow-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: leadflow-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: worker
+    name: leadflow-beat
+    runtime: docker
+    repo: https://github.com/ahmadkhxn/leadflow-intelligence
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: 0.5c-512mb # background workers need a paid instance (not free)
+    region: oregon
+    autoDeployTrigger: commit
+    dockerCommand: celery -A app.worker.celery_app beat --loglevel=INFO
+    envVars:
+      - fromGroup: leadflow-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: leadflow-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: leadflow-kv
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: leadflow-web
+    runtime: static
+    repo: https://github.com/ahmadkhxn/leadflow-intelligence
+    rootDir: frontend
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    envVars:
+      # Set after creation: your API base URL, e.g. https://leadflow-api.onrender.com/api/v1
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://leadflow-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

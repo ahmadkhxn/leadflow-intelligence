@@ -9,12 +9,40 @@ from app.core.deps import CurrentUser, DbSession
 from app.core.errors import NotFoundError
 from app.models import IntegrationAccount
 from app.schemas import IntegrationStatus
+from app.services import email_delivery
+from app.services.email_delivery import PermanentProviderError, TransientProviderError
 
 router = APIRouter(prefix="/integrations", tags=["integrations"])
 
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _email_status() -> dict:
+    s = get_settings()
+    if s.email_provider == "mock":
+        return {
+            "category": "email", "provider": "mock", "mode": "mock", "configured": True,
+            "note": "Mock delivery provider. No email leaves the system.",
+        }
+    if s.email_provider == "gmail":
+        ready = bool(s.gmail_access_token and s.email_allow_real_send)
+        return {
+            "category": "email", "provider": "gmail", "mode": "real", "configured": ready,
+            "note": "Gmail sending is enabled." if ready else "Real sending is blocked. Set GMAIL_ACCESS_TOKEN and EMAIL_ALLOW_REAL_SEND=true to enable Gmail.",
+        }
+    missing = []
+    if not s.email_allow_real_send:
+        missing.append("EMAIL_ALLOW_REAL_SEND=true")
+    if not s.smtp_host:
+        missing.append("SMTP_HOST")
+    ready = not missing
+    host = s.smtp_host or "your SMTP server"
+    return {
+        "category": "email", "provider": "smtp", "mode": "real", "configured": ready,
+        "note": f"SMTP sending through {host}:{s.smtp_port} is enabled." if ready else f"Set {', '.join(missing)} to enable SMTP sending.",
+    }
 
 
 def _statuses() -> list[dict]:
@@ -42,17 +70,7 @@ def _statuses() -> list[dict]:
             else ("OpenAI-compatible endpoint is configured." if s.llm_api_key else "Set LLM_API_KEY to enable the LLM provider. Template fallback stays active.")
         ),
     }
-    email = {
-        "category": "email",
-        "provider": s.email_provider,
-        "mode": "mock" if s.email_provider == "mock" else "real",
-        "configured": s.email_provider == "mock" or bool(s.gmail_access_token and s.email_allow_real_send),
-        "note": (
-            "Mock delivery provider. No email leaves the system."
-            if s.email_provider == "mock"
-            else ("Gmail sending is enabled." if s.gmail_access_token and s.email_allow_real_send else "Real sending is blocked. Set GMAIL_ACCESS_TOKEN and EMAIL_ALLOW_REAL_SEND=true to enable Gmail.")
-        ),
-    }
+    email = _email_status()
     return [enrichment, llm, email]
 
 
@@ -81,6 +99,15 @@ def test_integration(category: str, user: CurrentUser, db: DbSession) -> Integra
     status = "connected" if entry["configured"] else "not_configured"
     if entry["mode"] == "mock":
         note = entry["note"]
+    elif not entry["configured"]:
+        note = entry["note"]
+    elif category == "email" and entry["provider"] == "smtp":
+        # Real connection check: opens an SMTP session and logs in, but sends no email.
+        try:
+            note = email_delivery.check_smtp_connection()
+        except (PermanentProviderError, TransientProviderError) as exc:
+            status = "error"
+            note = f"SMTP check failed: {exc}"
     elif status == "connected":
         note = "Configuration is present. Live calls were not made from this test."
     else:

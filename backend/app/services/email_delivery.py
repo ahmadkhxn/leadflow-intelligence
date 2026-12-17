@@ -1,9 +1,11 @@
 """Email approval-aware delivery. Mock provider by default; real sending is blocked unless enabled."""
 import base64
+import smtplib
 import time
 import uuid
 from datetime import datetime, timezone
 from email.message import EmailMessage
+from email.utils import make_msgid
 
 import httpx
 from sqlalchemy import select
@@ -83,10 +85,120 @@ class GmailEmailProvider(EmailProvider):
             logger.info("Gmail send finished", extra={"extra_fields": {"duration_ms": int((time.perf_counter() - started) * 1000)}})
 
 
+class SMTPEmailProvider(EmailProvider):
+    """Sends through any SMTP server (Gmail app password, Outlook, SendGrid, Mailgun, Postmark...)."""
+
+    name = "smtp"
+
+    def check_config(self) -> None:
+        settings = get_settings()
+        if not settings.email_allow_real_send:
+            raise PermanentProviderError("Real email sending is disabled. Set EMAIL_ALLOW_REAL_SEND=true to enable it.")
+        if not settings.smtp_host:
+            raise PermanentProviderError("SMTP_HOST is not configured")
+        if not settings.email_from_address:
+            raise PermanentProviderError("EMAIL_FROM_ADDRESS is not configured")
+
+    def open(self) -> smtplib.SMTP:
+        """Connect, upgrade to TLS if enabled and log in. Raises on any failure."""
+        settings = get_settings()
+        if settings.smtp_use_ssl:
+            server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=settings.email_timeout_seconds)
+        else:
+            server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=settings.email_timeout_seconds)
+            if settings.smtp_use_tls:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+        if settings.smtp_username:
+            try:
+                server.login(settings.smtp_username, settings.smtp_password)
+            except smtplib.SMTPAuthenticationError:
+                self._close(server)
+                raise
+            except Exception:
+                self._close(server)
+                raise
+        return server
+
+    @staticmethod
+    def _close(server: smtplib.SMTP) -> None:
+        try:
+            server.quit()
+        except Exception:
+            try:
+                server.close()
+            except Exception:
+                pass
+
+    def send(self, recipient: str, subject: str, body: str) -> str:
+        self.check_config()
+        settings = get_settings()
+        message = EmailMessage()
+        message["To"] = recipient
+        message["From"] = f"{settings.email_from_name} <{settings.email_from_address}>"
+        message["Subject"] = subject
+        message_id = make_msgid(domain=settings.email_from_address.rsplit("@", 1)[-1] or None)
+        message["Message-ID"] = message_id
+        message.set_content(body)
+        started = time.perf_counter()
+        try:
+            server = self.open()
+        except smtplib.SMTPAuthenticationError as exc:
+            raise PermanentProviderError(f"SMTP authentication failed (SMTP code {exc.smtp_code})") from exc
+        except (smtplib.SMTPException, OSError) as exc:
+            # Failed before any message was sent: safe to retry.
+            raise TransientProviderError(f"Could not connect to the SMTP server: {type(exc).__name__}") from exc
+        try:
+            refused = server.send_message(message)
+        except smtplib.SMTPRecipientsRefused as exc:
+            raise PermanentProviderError("SMTP server refused the recipient") from exc
+        except smtplib.SMTPDataError as exc:
+            if 400 <= exc.smtp_code < 500:
+                raise TransientProviderError(f"SMTP server returned a temporary error (SMTP code {exc.smtp_code})") from exc
+            raise PermanentProviderError(f"SMTP server rejected the message (SMTP code {exc.smtp_code})") from exc
+        except smtplib.SMTPResponseException as exc:
+            if 400 <= exc.smtp_code < 500:
+                raise TransientProviderError(f"SMTP server returned a temporary error (SMTP code {exc.smtp_code})") from exc
+            raise PermanentProviderError(f"SMTP server rejected the message (SMTP code {exc.smtp_code})") from exc
+        except (smtplib.SMTPException, OSError) as exc:
+            # The connection dropped during submission: the message may have been accepted.
+            raise AmbiguousDeliveryError("SMTP connection dropped during submission; delivery status is unknown") from exc
+        else:
+            if refused:
+                raise PermanentProviderError("SMTP server refused the recipient")
+            return message_id
+        finally:
+            self._close(server)
+            logger.info("SMTP send finished", extra={"extra_fields": {"duration_ms": int((time.perf_counter() - started) * 1000)}})
+
+
+def check_smtp_connection() -> str:
+    """Open an SMTP session and log in without sending a message. Returns a safe note."""
+    settings = get_settings()
+    provider = SMTPEmailProvider()
+    provider.check_config()
+    try:
+        server = provider.open()
+    except smtplib.SMTPAuthenticationError as exc:
+        raise PermanentProviderError(f"SMTP authentication failed (SMTP code {exc.smtp_code})") from exc
+    except (smtplib.SMTPException, OSError) as exc:
+        raise TransientProviderError(f"Could not connect to the SMTP server: {type(exc).__name__}") from exc
+    try:
+        server.noop()
+    except (smtplib.SMTPException, OSError) as exc:
+        raise TransientProviderError(f"SMTP server did not answer NOOP: {type(exc).__name__}") from exc
+    finally:
+        provider._close(server)
+    return f"Connected and authenticated to {settings.smtp_host}:{settings.smtp_port}. No email was sent."
+
+
 def get_email_provider() -> EmailProvider:
     settings = get_settings()
     if settings.email_provider == "gmail":
         return GmailEmailProvider()
+    if settings.email_provider == "smtp":
+        return SMTPEmailProvider()
     return MockEmailProvider()
 
 

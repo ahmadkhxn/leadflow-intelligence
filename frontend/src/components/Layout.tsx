@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  BarChart3, Building2, FileUp, Inbox, LayoutDashboard, LogOut, Mail, Megaphone,
+  BarChart3, BookOpen, Building2, FileUp, Inbox, LayoutDashboard, LogOut, Mail, Megaphone,
   Menu, Plug, ScrollText, Settings as SettingsIcon, Workflow as WorkflowIcon, X,
 } from 'lucide-react'
 import { api } from '../lib/api'
@@ -12,7 +12,10 @@ import { cx } from './ui'
 const NAV = [
   {
     section: 'Overview',
-    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }],
+    items: [
+      { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/how-it-works', label: 'How it works', icon: BookOpen },
+    ],
   },
   {
     section: 'Pipeline',

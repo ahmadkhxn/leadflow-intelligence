@@ -97,10 +97,20 @@ See [.env.example](../.env.example) for every variable. Key ones:
 | HTTP | `CORS_ORIGINS`, `LOG_LEVEL`, `MAX_UPLOAD_BYTES`, `MAX_CSV_ROWS`, `AUTH_RATE_LIMIT_PER_MINUTE` |
 | Enrichment | `ENRICHMENT_PROVIDER`, `ENRICHMENT_API_URL`, `ENRICHMENT_API_KEY`, `ENRICHMENT_TIMEOUT_SECONDS`, `ENRICHMENT_MAX_ATTEMPTS`, `ENRICHMENT_BACKOFF_SECONDS`, `ENRICHMENT_SIMULATE_FAILURE`, `ENRICHMENT_FAIL_FIRST_ATTEMPTS` |
 | LLM | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_TIMEOUT_SECONDS` |
-| Email | `EMAIL_PROVIDER`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`, `GMAIL_ACCESS_TOKEN`, `EMAIL_ALLOW_REAL_SEND`, `EMAIL_TIMEOUT_SECONDS`, `EMAIL_MAX_ATTEMPTS` |
+| Email | `EMAIL_PROVIDER`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_TLS`, `SMTP_USE_SSL`, `GMAIL_ACCESS_TOKEN`, `EMAIL_ALLOW_REAL_SEND`, `EMAIL_TIMEOUT_SECONDS`, `EMAIL_MAX_ATTEMPTS` |
 | Workflow | `WORKFLOW_STEP_MAX_ATTEMPTS`, `WORKFLOW_RETRY_BACKOFF_SECONDS`, `OUTBOX_POLL_SECONDS` |
+| Security | `ALLOWED_HOSTS`, `API_RATE_LIMIT_PER_MINUTE`, `MAX_REQUEST_BYTES`, `TRUST_PROXY_HEADERS` |
 
 `SECRET_KEY` must be at least 32 characters in production. The app refuses weak values outside development and test.
+
+## Live deployment security
+
+Read [SECURITY.md](SECURITY.md) before a live deployment. The short version:
+
+- Set `ENVIRONMENT=production`. The API then turns off `/docs` and `/openapi.json`, checks `Host` headers, sends HSTS on HTTPS, and refuses to start with unsafe CORS, missing `ALLOWED_HOSTS`, `DEBUG=true`, a weak `SECRET_KEY`, or the default database password.
+- Set `CORS_ORIGINS=https://your-frontend-domain` and `ALLOWED_HOSTS=your-api-domain,your-frontend-domain`.
+- Put TLS in front of the frontend. The nginx config sends `X-Forwarded-Proto`; set `TRUST_PROXY_HEADERS=true` on the API so rate limits use the real client IP.
+- Keep Postgres, Redis, and the API port private. The Compose file binds them to `127.0.0.1`.
 
 ## Required external credentials
 
@@ -110,6 +120,7 @@ See [.env.example](../.env.example) for every variable. Key ones:
 | Redis | Broker, rate limit, cache | Yes (local service) |
 | Enrichment API | Real company enrichment | No (mock is default) |
 | OpenAI-compatible LLM | AI-written email copy | No (template is default) |
-| Gmail access token | Real email sending | No (mock is default) |
+| SMTP server credentials | Real email sending (any provider) | No (mock is default) |
+| Gmail access token | Real email sending through the Gmail API | No (mock is default) |
 
 No credential is stored in this repository. `.env` is gitignored.

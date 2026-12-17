@@ -5,6 +5,7 @@ import { Spinner } from './components/ui'
 import LoginPage from './pages/Login'
 import RegisterPage from './pages/Register'
 import DashboardPage from './pages/Dashboard'
+import HowItWorksPage from './pages/HowItWorks'
 import LeadsPage from './pages/Leads'
 import LeadDetailPage from './pages/LeadDetail'
 import ImportsPage from './pages/Imports'
@@ -38,6 +39,7 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<Protected />}>
         <Route index element={<DashboardPage />} />
+        <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/imports" element={<ImportsPage />} />
         <Route path="/leads" element={<LeadsPage />} />
         <Route path="/leads/:id" element={<LeadDetailPage />} />
