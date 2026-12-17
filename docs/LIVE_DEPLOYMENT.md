@@ -35,7 +35,7 @@ Run this again after any change to `backend/migrations/`.
 
 ### Limits to know
 
-- No Celery worker or beat. Long workflows run inside one request and stop at the 300 s function timeout. A 100-lead import and send takes about 20-30 s.
+- No Celery worker or beat. Long workflows run inside one request and stop at the 300 s function timeout. A 100-lead import and send takes about 10 s.
 - Neon free plan: one project, small storage, scale-to-zero (cold start after idle time). Upstash free plan: small request quota.
 - Vercel Hobby plan is for non-commercial use.
 - When you add a custom domain, add it to `ALLOWED_HOSTS` and `CORS_ORIGINS`, rebuild the web project, and update `connect-src` in `frontend/vercel.json`.
