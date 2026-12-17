@@ -4,6 +4,9 @@ B2B lead intelligence and go-to-market automation platform. It turns a raw CSV o
 
 Built as a portfolio project for a startup founder: **FastAPI · PostgreSQL · Redis · Celery · Pandas · HTTPX · React · TypeScript · Vite · Tailwind**.
 
+> **Live demo:** <https://leadflow-intelligence-web.vercel.app>  
+> **API health:** <https://leadflow-intelligence-api.vercel.app/health/ready>
+
 > Email delivery is **mock by default**. No real email is sent unless you configure a provider and set `EMAIL_ALLOW_REAL_SEND=true`.
 
 ## What it does
