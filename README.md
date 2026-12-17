@@ -151,7 +151,7 @@ docs/            architecture, API, database, workflow engine, integrations,
 | [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) | Mock and real adapters, what is verified |
 | [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md) | Trade-offs and alternatives |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security layers, live deployment checklist, known limits |
-| [docs/LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md) | Render Blueprint live deploy, HTTPS, secrets, post-deploy checks |
+| [docs/LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md) | Vercel live deployment (Neon + Upstash), Render Blueprint, HTTPS, secrets, post-deploy checks |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Local and Docker deployment, env vars |
 
 ## Environment variables

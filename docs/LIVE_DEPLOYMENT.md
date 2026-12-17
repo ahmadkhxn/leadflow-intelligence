@@ -2,7 +2,45 @@
 
 This guide puts LeadFlow online with HTTPS, managed PostgreSQL and Redis, and no secrets in the repository.
 
-## Recommended way: Render Blueprint
+## Live deployment on Vercel
+
+LeadFlow is live on Vercel (Hobby plan):
+
+| Part | URL | Vercel project | Root dir |
+|---|---|---|---|
+| Frontend (static Vite build) | <https://leadflow-intelligence-web.vercel.app> | `leadflow-intelligence-web` | `frontend` |
+| API (FastAPI function) | <https://leadflow-intelligence-api.vercel.app> | `leadflow-intelligence-api` | `backend` |
+| PostgreSQL | Neon (Vercel Marketplace, free plan) | — | — |
+| Redis | Upstash for Redis (Vercel Marketplace, free plan) | — | — |
+
+How it is wired:
+
+- Both projects deploy from `ahmadkhxn/leadflow-intelligence` branch `main`. Config files: `frontend/vercel.json` and `backend/vercel.json`.
+- `backend/app/main.py` is the Vercel entrypoint (`framework: fastapi`). The function runs in region `iad1` with a 60 s timeout.
+- Vercel does not run a Celery worker or beat. The API runs with `CELERY_TASK_ALWAYS_EAGER=true`, so workflows and the outbox run inline in the request. This is fine for a demo, not for real volume.
+- The Neon and Upstash integrations add `DATABASE_URL` (pooled) and `REDIS_URL` (`rediss://`) to the API project automatically. `ALLOWED_HOSTS=leadflow-intelligence-api.vercel.app` and `CORS_ORIGINS=https://leadflow-intelligence-web.vercel.app`.
+- `VITE_API_BASE_URL=https://leadflow-intelligence-api.vercel.app/api/v1` is set on the web project. The CSP `connect-src` in `frontend/vercel.json` must match this host.
+- Email, enrichment and LLM stay in mock/template mode (`EMAIL_ALLOW_REAL_SEND=false`). No provider keys are set.
+
+### Schema migrations
+
+Vercel functions do not run migrations on boot. Run them once from a computer, using the unpooled Neon URL (`DATABASE_URL_UNPOOLED` in the API project env settings):
+
+```bash
+cd backend
+DATABASE_URL='<neon-unpooled-url>' ../.venv/bin/python -m alembic upgrade head
+```
+
+Run this again after any change to `backend/migrations/`.
+
+### Limits to know
+
+- No Celery worker or beat. Long workflows run inside one request and stop at the 60 s function timeout.
+- Neon free plan: one project, small storage, scale-to-zero (cold start after idle time). Upstash free plan: small request quota.
+- Vercel Hobby plan is for non-commercial use.
+- When you add a custom domain, add it to `ALLOWED_HOSTS` and `CORS_ORIGINS`, rebuild the web project, and update `connect-src` in `frontend/vercel.json`.
+
+## Alternative: Render Blueprint
 
 The repository has a [`render.yaml`](../render.yaml) Blueprint. It defines:
 
@@ -17,9 +55,9 @@ The repository has a [`render.yaml`](../render.yaml) Blueprint. It defines:
 
 Render gives every service a public **https://** URL and a valid certificate. No server setup is needed.
 
-### Why not a serverless host for the API?
+### Why Render instead of Vercel?
 
-The pipeline uses a long-running Celery worker, Celery beat, PostgreSQL and Redis. Serverless platforms (Vercel, Netlify, Cloudflare Workers) do not run that stack. Vercel or Cloudflare can host the static frontend, but the API and worker still need a container host. Render deploys all parts from one repository.
+The full pipeline uses a long-running Celery worker, Celery beat, PostgreSQL and Redis. The Vercel deployment above uses eager mode, so it has no worker. Render runs the API in a container and can run the worker and beat as separate services. Render deploys all parts from one repository.
 
 ### Cost and limits to know
 
@@ -89,7 +127,7 @@ Then open the frontend in a browser, register a real account with a strong passw
 
 These controls are in place; see [SECURITY.md](SECURITY.md) for the full list.
 
-- **No secrets in Git.** `.env` is gitignored and excluded from Docker builds. Only `.env.example` with empty values is committed. Live values live in Render env settings.
+- **No secrets in Git.** `.env` is gitignored and excluded from Docker builds. Only `.env.example` with empty values is committed. Live values live in Vercel or Render env settings.
 - **CI secret scan (ready to enable).** The workflow is in `ci/ci.yml`. It fails if a `.env` file is tracked or a string looks like a key, and it runs backend tests and the frontend build. GitHub needs a token with the `workflow` scope to push files under `.github/workflows/`. To turn it on (once): `gh auth refresh -s workflow`, then `git mv ci/ci.yml .github/workflows/ci.yml && git commit -m "Enable CI" && git push`.
 - **GitHub protections.** Secret scanning and push protection are enabled on the repository, with Dependabot alerts and security updates. `SECURITY.md` tells researchers to report privately, not in public issues.
 - **Production guards.** `ENVIRONMENT=production` turns off `/docs` and `/openapi.json`, rejects unknown `Host` headers, sends HSTS, requires HTTPS CORS origins, and refuses to start with weak secrets or the default database password.

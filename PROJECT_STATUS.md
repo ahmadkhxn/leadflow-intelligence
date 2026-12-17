@@ -25,6 +25,7 @@ All 13 phases are implemented, plus follow-up additions (SMTP email provider, Ho
 | 13 | Analytics, audit, integrations status, demo script, docs, Docker, GitHub | Done | See below |
 | 14 | Follow-ups: SMTP email provider + connection check; How it works page; security hardening (headers, limits, production guards, nginx headers, non-root container) | Done | `test_smtp_email.py`, `test_security.py`, `docs/SECURITY.md`, `npm run build` |
 | 15 | Live deployment path and public repo hardening: Render Blueprint (`render.yaml`), `VITE_API_BASE_URL` frontend support, CI secret scan + tests, Dependabot, root `SECURITY.md`, GitHub scanning settings | Done (config written; Render deploy not executed from here) | `render.yaml`, `docs/LIVE_DEPLOYMENT.md`, `.github/workflows/ci.yml`, `SECURITY.md` |
+| 16 | Live deployment on Vercel: static frontend, FastAPI function (eager mode), Neon Postgres and Upstash Redis from Vercel Marketplace, migrations applied to Neon | Done (live) | <https://leadflow-intelligence-web.vercel.app>, <https://leadflow-intelligence-api.vercel.app/health/ready>, `frontend/vercel.json`, `backend/vercel.json` |
 
 ## Tests and commands actually run
 
@@ -90,6 +91,8 @@ All 13 phases are implemented, plus follow-up additions (SMTP email provider, Ho
 
 - Docker compose was not run (Docker unavailable).
 - The Render Blueprint is written and documented, but no live Render deployment was performed from this machine.
+- The Vercel deployment has no Celery worker or beat (`CELERY_TASK_ALWAYS_EAGER=true`). Long workflows run inside one request and stop at the 60 s function timeout.
+- The Vercel web and API projects deploy from `main` by manual trigger; auto-deploy on push was not confirmed.
 - Generic HTTP enrichment, OpenAI-compatible LLM and Gmail adapters are code-complete but not live-tested.
 - SMTP sending is tested against a local test server only. A real mail provider needs `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `EMAIL_ALLOW_REAL_SEND=true`.
 - No frontend automated test suite.
