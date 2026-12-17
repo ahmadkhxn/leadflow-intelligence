@@ -8,7 +8,7 @@ const REFRESH_KEY = 'lf_refresh'
 // set VITE_API_BASE_URL=https://your-api-host/api/v1 at build time.
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '')
 
-export const api = axios.create({ baseURL: API_BASE, timeout: 120000 })
+export const api = axios.create({ baseURL: API_BASE, timeout: 300000 })
 
 export function saveTokens(tokens: Tokens) {
   localStorage.setItem(ACCESS_KEY, tokens.access_token)

@@ -16,7 +16,7 @@ LeadFlow is live on Vercel (Hobby plan):
 How it is wired:
 
 - Both projects deploy from `ahmadkhxn/leadflow-intelligence` branch `main`. Config files: `frontend/vercel.json` and `backend/vercel.json`.
-- `backend/app/main.py` is the Vercel entrypoint (`framework: fastapi`). The function runs in region `iad1` with a 60 s timeout.
+- `backend/app/main.py` is the Vercel entrypoint (`framework: fastapi`). The function runs in region `cle1` (same region as the Neon database) with a 300 s timeout.
 - Vercel does not run a Celery worker or beat. The API runs with `CELERY_TASK_ALWAYS_EAGER=true`, so workflows and the outbox run inline in the request. This is fine for a demo, not for real volume.
 - The Neon and Upstash integrations add `DATABASE_URL` (pooled) and `REDIS_URL` (`rediss://`) to the API project automatically. `ALLOWED_HOSTS=leadflow-intelligence-api.vercel.app` and `CORS_ORIGINS=https://leadflow-intelligence-web.vercel.app`.
 - `VITE_API_BASE_URL=https://leadflow-intelligence-api.vercel.app/api/v1` is set on the web project. The CSP `connect-src` in `frontend/vercel.json` must match this host.
@@ -35,7 +35,7 @@ Run this again after any change to `backend/migrations/`.
 
 ### Limits to know
 
-- No Celery worker or beat. Long workflows run inside one request and stop at the 60 s function timeout.
+- No Celery worker or beat. Long workflows run inside one request and stop at the 300 s function timeout. A 100-lead import and send takes about 20-30 s.
 - Neon free plan: one project, small storage, scale-to-zero (cold start after idle time). Upstash free plan: small request quota.
 - Vercel Hobby plan is for non-commercial use.
 - When you add a custom domain, add it to `ALLOWED_HOSTS` and `CORS_ORIGINS`, rebuild the web project, and update `connect-src` in `frontend/vercel.json`.
