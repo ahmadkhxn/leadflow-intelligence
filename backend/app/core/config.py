@@ -64,10 +64,11 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 20.0
 
     # Email delivery
-    email_provider: Literal["mock", "gmail", "smtp"] = "mock"
+    email_provider: Literal["mock", "gmail", "smtp", "resend"] = "mock"
     email_from_address: str = "outreach@leadflow.local"
     email_from_name: str = "LeadFlow Outreach"
     gmail_access_token: str = ""
+    resend_api_key: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""

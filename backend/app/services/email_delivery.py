@@ -85,6 +85,62 @@ class GmailEmailProvider(EmailProvider):
             logger.info("Gmail send finished", extra={"extra_fields": {"duration_ms": int((time.perf_counter() - started) * 1000)}})
 
 
+class ResendEmailProvider(EmailProvider):
+    """Sends through the Resend HTTP API (https://resend.com)."""
+
+    name = "resend"
+    endpoint = "https://api.resend.com/emails"
+
+    def check_config(self) -> None:
+        settings = get_settings()
+        if not settings.email_allow_real_send:
+            raise PermanentProviderError("Real email sending is disabled. Set EMAIL_ALLOW_REAL_SEND=true to enable it.")
+        if not settings.resend_api_key:
+            raise PermanentProviderError("RESEND_API_KEY is not configured")
+        if not settings.email_from_address:
+            raise PermanentProviderError("EMAIL_FROM_ADDRESS is not configured")
+
+    def send(self, recipient: str, subject: str, body: str) -> str:
+        self.check_config()
+        settings = get_settings()
+        started = time.perf_counter()
+        try:
+            response = httpx.post(
+                self.endpoint,
+                headers={"Authorization": f"Bearer {settings.resend_api_key}", "Content-Type": "application/json"},
+                json={
+                    "from": f"{settings.email_from_name} <{settings.email_from_address}>",
+                    "to": [recipient],
+                    "subject": subject,
+                    "text": body,
+                },
+                timeout=settings.email_timeout_seconds,
+            )
+        except httpx.TimeoutException as exc:
+            # The request may have reached Resend. Do not retry automatically.
+            raise AmbiguousDeliveryError(f"Resend API timed out after {settings.email_timeout_seconds}s; delivery status is unknown") from exc
+        except httpx.HTTPError as exc:
+            raise TransientProviderError(f"Resend API request failed before a response: {exc}") from exc
+        finally:
+            logger.info("Resend send finished", extra={"extra_fields": {"duration_ms": int((time.perf_counter() - started) * 1000)}})
+        if response.status_code == 429:
+            raise TransientProviderError("Resend API returned HTTP 429 (rate limited)")
+        if response.status_code >= 500:
+            raise TransientProviderError(f"Resend API returned HTTP {response.status_code}")
+        if 400 <= response.status_code < 500:
+            raise PermanentProviderError(f"Resend API rejected the message (HTTP {response.status_code})")
+        if not 200 <= response.status_code < 300:
+            raise AmbiguousDeliveryError(f"Resend API returned unexpected HTTP {response.status_code}; delivery status is unknown")
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise AmbiguousDeliveryError("Resend API returned a non-JSON response; delivery status is unknown") from exc
+        message_id = str((data.get("id") if isinstance(data, dict) else "") or "")
+        if not message_id:
+            raise AmbiguousDeliveryError("Resend API response had no message id; delivery status is unknown")
+        return message_id
+
+
 class SMTPEmailProvider(EmailProvider):
     """Sends through any SMTP server (Gmail app password, Outlook, SendGrid, Mailgun, Postmark...)."""
 
@@ -193,12 +249,52 @@ def check_smtp_connection() -> str:
     return f"Connected and authenticated to {settings.smtp_host}:{settings.smtp_port}. No email was sent."
 
 
+def check_resend_connection() -> str:
+    """Verify the Resend API key by listing domains. Sends no email. Returns a safe note."""
+    settings = get_settings()
+    if not settings.email_allow_real_send:
+        raise PermanentProviderError("Real email sending is disabled. Set EMAIL_ALLOW_REAL_SEND=true to enable it.")
+    if not settings.resend_api_key:
+        raise PermanentProviderError("RESEND_API_KEY is not configured")
+    try:
+        response = httpx.get(
+            "https://api.resend.com/domains",
+            headers={"Authorization": f"Bearer {settings.resend_api_key}"},
+            timeout=settings.email_timeout_seconds,
+        )
+    except httpx.TimeoutException as exc:
+        raise TransientProviderError("Resend API timed out during the connection check") from exc
+    except httpx.HTTPError as exc:
+        raise TransientProviderError(f"Could not reach the Resend API: {type(exc).__name__}") from exc
+    if response.status_code in (401, 403):
+        raise PermanentProviderError(f"Resend rejected the API key (HTTP {response.status_code})")
+    if response.status_code == 429 or response.status_code >= 500:
+        raise TransientProviderError(f"Resend API returned HTTP {response.status_code}")
+    if response.status_code >= 400:
+        raise PermanentProviderError(f"Resend API returned HTTP {response.status_code}")
+    verified: list = []
+    try:
+        data = response.json()
+        if isinstance(data, dict) and isinstance(data.get("data"), list):
+            verified = [d for d in data["data"] if isinstance(d, dict) and d.get("status") == "verified"]
+    except ValueError:
+        verified = []
+    if verified:
+        return f"Connected to Resend. {len(verified)} verified sending domain(s). No email was sent."
+    return (
+        "Connected to Resend. No verified sending domain yet. Verify a domain, or use onboarding@resend.dev "
+        "as EMAIL_FROM_ADDRESS to test sending to your own Resend account email. No email was sent."
+    )
+
+
 def get_email_provider() -> EmailProvider:
     settings = get_settings()
     if settings.email_provider == "gmail":
         return GmailEmailProvider()
     if settings.email_provider == "smtp":
         return SMTPEmailProvider()
+    if settings.email_provider == "resend":
+        return ResendEmailProvider()
     return MockEmailProvider()
 
 

@@ -20,7 +20,7 @@ How it is wired:
 - Vercel does not run a Celery worker or beat. The API runs with `CELERY_TASK_ALWAYS_EAGER=true`, so workflows and the outbox run inline in the request. This is fine for a demo, not for real volume.
 - The Neon and Upstash integrations add `DATABASE_URL` (pooled) and `REDIS_URL` (`rediss://`) to the API project automatically. `ALLOWED_HOSTS=leadflow-intelligence-api.vercel.app` and `CORS_ORIGINS=https://leadflow-intelligence-web.vercel.app`.
 - `VITE_API_BASE_URL=https://leadflow-intelligence-api.vercel.app/api/v1` is set on the web project. The CSP `connect-src` in `frontend/vercel.json` must match this host.
-- Email, enrichment and LLM stay in mock/template mode (`EMAIL_ALLOW_REAL_SEND=false`). No provider keys are set.
+- Email starts in mock mode (`EMAIL_PROVIDER=mock`, `EMAIL_ALLOW_REAL_SEND=false`). Enrichment and LLM use mock/template mode. Real email sending needs Resend, SMTP or Gmail settings; see below.
 
 ### Schema migrations
 
@@ -32,6 +32,40 @@ DATABASE_URL='<neon-unpooled-url>' ../.venv/bin/python -m alembic upgrade head
 ```
 
 Run this again after any change to `backend/migrations/`.
+
+### Real email sending
+
+The live site stays in mock mode until you set a provider. Resend is the simplest option on Vercel.
+
+**Option A: Resend (recommended for Vercel)**
+
+1. Create an account at <https://resend.com> and create an API key.
+2. Add a sending domain in Resend and add the DNS records it shows. Wait until the domain status is **verified**.
+3. In the Vercel API project (`leadflow-intelligence-api`) -> Settings -> Environment Variables, add these production variables:
+
+   | Variable | Value |
+   |---|---|
+   | `EMAIL_PROVIDER` | `resend` |
+   | `RESEND_API_KEY` | your Resend API key |
+   | `EMAIL_FROM_ADDRESS` | an address on your verified domain, for example `outreach@yourdomain.com` |
+   | `EMAIL_FROM_NAME` | your sender name |
+   | `EMAIL_ALLOW_REAL_SEND` | `true` |
+
+4. Redeploy the API project.
+5. Open **Integrations** in the app and click **Test connection** on Email delivery. It checks the API key and lists domains, and sends no email.
+6. Import a small CSV with your own email address as one lead, approve that draft, and confirm the message arrives.
+
+Quick test before you verify a domain: set `EMAIL_FROM_ADDRESS=onboarding@resend.dev`. Resend then allows sending only to the email address of your own Resend account.
+
+**Option B: SMTP**
+
+Set `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT` (587 with STARTTLS, or 465 with `SMTP_USE_SSL=true` and `SMTP_USE_TLS=false`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM_ADDRESS`, and `EMAIL_ALLOW_REAL_SEND=true`. Works with Gmail app passwords, Outlook, SendGrid, Mailgun and Postmark. Some hosts block outbound SMTP ports from serverless functions; if the test fails to connect, use Resend.
+
+**Option C: Gmail API**
+
+Set `EMAIL_PROVIDER=gmail`, `GMAIL_ACCESS_TOKEN`, `EMAIL_FROM_ADDRESS`, and `EMAIL_ALLOW_REAL_SEND=true`. Gmail access tokens expire after about one hour, so this needs a refresh flow for long use.
+
+Safety rules that stay on for every provider: an approved snapshot is sent, a timeout or dropped connection marks the delivery `unknown` and does not auto-retry, and attacker-supplied lead data is never used as a sender address.
 
 ### Limits to know
 

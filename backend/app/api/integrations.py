@@ -32,6 +32,21 @@ def _email_status() -> dict:
             "category": "email", "provider": "gmail", "mode": "real", "configured": ready,
             "note": "Gmail sending is enabled." if ready else "Real sending is blocked. Set GMAIL_ACCESS_TOKEN and EMAIL_ALLOW_REAL_SEND=true to enable Gmail.",
         }
+    if s.email_provider == "resend":
+        missing = []
+        if not s.email_allow_real_send:
+            missing.append("EMAIL_ALLOW_REAL_SEND=true")
+        if not s.resend_api_key:
+            missing.append("RESEND_API_KEY")
+        ready = not missing
+        return {
+            "category": "email", "provider": "resend", "mode": "real", "configured": ready,
+            "note": (
+                f"Resend sending from {s.email_from_address} is enabled. Use a sender address on a verified domain."
+                if ready
+                else f"Set {', '.join(missing)} to enable Resend sending."
+            ),
+        }
     missing = []
     if not s.email_allow_real_send:
         missing.append("EMAIL_ALLOW_REAL_SEND=true")
@@ -108,6 +123,13 @@ def test_integration(category: str, user: CurrentUser, db: DbSession) -> Integra
         except (PermanentProviderError, TransientProviderError) as exc:
             status = "error"
             note = f"SMTP check failed: {exc}"
+    elif category == "email" and entry["provider"] == "resend":
+        # Real connection check: verifies the API key and lists domains, but sends no email.
+        try:
+            note = email_delivery.check_resend_connection()
+        except (PermanentProviderError, TransientProviderError) as exc:
+            status = "error"
+            note = f"Resend check failed: {exc}"
     elif status == "connected":
         note = "Configuration is present. Live calls were not made from this test."
     else:

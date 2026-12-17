@@ -62,6 +62,7 @@ def clean_state():
     settings.smtp_use_tls = True
     settings.smtp_use_ssl = False
     settings.gmail_access_token = ""
+    settings.resend_api_key = ""
     settings.email_max_attempts = 3
     settings.celery_task_always_eager = True
     settings.auth_rate_limit_per_minute = 1000

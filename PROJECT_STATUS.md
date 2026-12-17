@@ -4,7 +4,7 @@ Last updated: 2026-12-17
 
 ## Current state
 
-All 13 phases are implemented, plus follow-up additions (SMTP email provider, How it works page, security hardening). Backend tests pass (47/47). The live demo passes with a real Celery worker and Redis. The frontend builds and shows live data in a browser. Documentation and Docker files are written. Docker itself could not be built on this machine (Docker is not installed).
+All 13 phases are implemented, plus follow-up additions (SMTP email provider, How it works page, security hardening). Backend tests pass (57/57). The live demo passes with a real Celery worker and Redis. The frontend builds and shows live data in a browser. Documentation and Docker files are written. Docker itself could not be built on this machine (Docker is not installed).
 
 ## Phase log
 
@@ -26,12 +26,13 @@ All 13 phases are implemented, plus follow-up additions (SMTP email provider, Ho
 | 14 | Follow-ups: SMTP email provider + connection check; How it works page; security hardening (headers, limits, production guards, nginx headers, non-root container) | Done | `test_smtp_email.py`, `test_security.py`, `docs/SECURITY.md`, `npm run build` |
 | 15 | Live deployment path and public repo hardening: Render Blueprint (`render.yaml`), `VITE_API_BASE_URL` frontend support, CI secret scan + tests, Dependabot, root `SECURITY.md`, GitHub scanning settings | Done (config written; Render deploy not executed from here) | `render.yaml`, `docs/LIVE_DEPLOYMENT.md`, `.github/workflows/ci.yml`, `SECURITY.md` |
 | 16 | Live deployment on Vercel: static frontend, FastAPI function (eager mode), Neon Postgres and Upstash Redis from Vercel Marketplace, migrations applied to Neon | Done (live) | <https://leadflow-intelligence-web.vercel.app>, <https://leadflow-intelligence-api.vercel.app/health/ready>, `frontend/vercel.json`, `backend/vercel.json` |
+| 17 | Real email sending: Resend HTTP provider added next to SMTP and Gmail, with connection test and docs. Live site stays in mock mode until a provider key is set | Done (code + tests; live key not set) | `backend/app/services/email_delivery.py`, `backend/tests/test_resend_email.py`, `docs/LIVE_DEPLOYMENT.md` |
 
 ## Tests and commands actually run
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && ../.venv/bin/python -m pytest tests -q` | **47 passed** |
+| Backend tests | `cd backend && ../.venv/bin/python -m pytest tests -q` | **57 passed** |
 | Production mode check | import `app.main` with `ENVIRONMENT=production` and safe settings | `/docs` and `/openapi.json` 404, bad Host 400, HSTS on HTTPS; unsafe CORS fails at startup |
 | Migrations | `cd backend && ../.venv/bin/alembic upgrade head` | 17 tables + `alembic_version` |
 | Live API | `uvicorn app.main:app` | `/health/live` 200, `/health/ready` `{"status":"ready","database":"up","redis":"up"}` |

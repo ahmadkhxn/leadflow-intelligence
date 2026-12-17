@@ -78,7 +78,7 @@ To run without a worker, set `CELERY_TASK_ALWAYS_EAGER=true` in `.env`. Tasks th
 cd backend && ../.venv/bin/python -m pytest tests -q
 ```
 
-- 26 tests, 5 files. They use a separate database (`leadflow_test`), Redis DB 15, eager Celery and zero backoff.
+- 57 tests, 6 files. They use a separate database (`leadflow_test`), Redis DB 15, eager Celery and zero backoff.
 - Covers: health, auth + refresh rotation + rate limit, validation envelope, upload validation, cleaning, dedupe, idempotent re-import, tenant isolation, enrichment timeout + retry + recovery, retry exhaustion + manual retry, scoring explainability and profiles, draft approval gate, versioning, bulk approve, outbox delivery, idempotency, failure handling, workflow cancel, campaigns, integrations, audit, analytics.
 - No frontend automated tests (the UI is checked by build and manual browser checks).
 
